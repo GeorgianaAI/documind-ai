@@ -17,7 +17,7 @@ async function extractTextFromPdf(buffer: Buffer): Promise<string> {
       reject((error as { parserError?: unknown })?.parserError || error);
     });
     pdfParser.on("pdfParser_dataReady", () => {
-      resolve(decodeURIComponent(pdfParser.getRawTextContent()));
+      resolve(pdfParser.getRawTextContent());
     });
 
     pdfParser.parseBuffer(buffer);

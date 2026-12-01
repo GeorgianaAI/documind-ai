@@ -79,7 +79,7 @@ IN->>RAG: ingestPdfForSession(buffer, sessionId)
 
 RAG->>RAG: PDFParser(null, true) — text-only mode
 RAG->>RAG: pdfParser.loadPDF(buffer)
-RAG->>RAG: decodeURIComponent(pdfParser.getRawTextContent())
+RAG->>RAG: pdfParser.getRawTextContent()
 alt Extracted text empty or < 10 chars
   RAG-->>IN: throws "Extraction resulted in empty text."
   IN-->>UI: 400 "<error message>"
