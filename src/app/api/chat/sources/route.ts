@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { retrieveRelevantChunks } from "@/lib/ai/rag-engine";
+import { SessionIdSchema } from "@/lib/session-schema";
 
 const SourcesRequestSchema = z.object({
   query: z.string().min(1),
-  sessionId: z.string().min(1),
+  sessionId: SessionIdSchema,
 });
 
 export async function POST(request: Request) {

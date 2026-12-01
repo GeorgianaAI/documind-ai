@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { ingestPdfForSession } from "@/lib/ai/rag-engine";
+import { SessionIdSchema } from "@/lib/session-schema";
 
 const IngestMetaSchema = z.object({
-  sessionId: z.string().min(1),
+  sessionId: SessionIdSchema,
 });
 
 export async function POST(request: Request) {

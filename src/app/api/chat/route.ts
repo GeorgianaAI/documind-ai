@@ -8,11 +8,12 @@ import { z } from "zod";
 
 import { retrieveRelevantChunks } from "@/lib/ai/rag-engine";
 import { chatRatelimit, getIp } from "@/lib/rate-limit";
+import { SessionIdSchema } from "@/lib/session-schema";
 
 const ChatRequestSchema = z.object({
   messages: z.array(z.object({ role: z.string(), content: z.string() })).default([]),
   prompt: z.string().optional(),
-  sessionId: z.string().min(1),
+  sessionId: SessionIdSchema,
 });
 
 export async function POST(request: Request) {
