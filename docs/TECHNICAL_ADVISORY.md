@@ -132,7 +132,7 @@ The Vercel AI SDK's `useCompletion` hook expects a specific data stream protocol
 
 Two changes are required together — neither alone is sufficient:
 
-- **Server:** Return `result.toTextStreamResponse()` with `"x-vercel-ai-data-stream": "v1"` and `"Content-Type": "text/plain; charset=utf-8"` headers.
+- **Server:** Return `createTextStreamResponse({ stream: toTextStream({ stream: result.stream }) })` with `"x-vercel-ai-data-stream": "v1"` and `"Content-Type": "text/plain; charset=utf-8"` headers.
 - **Client:** Configure `useCompletion` with `streamProtocol: "text"`.
 
 Mismatching either side produces the silent empty-UI failure. This is not surfaced as an error by the SDK.

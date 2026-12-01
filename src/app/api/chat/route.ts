@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30; // Gives the AI time to think before Vercel kills it
 
 import { NextResponse } from "next/server";
-import { streamText } from "ai";
+import { createTextStreamResponse, streamText, toTextStream } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 
@@ -11,7 +11,9 @@ import { chatRatelimit, getIp } from "@/lib/rate-limit";
 import { SessionIdSchema } from "@/lib/session-schema";
 
 const ChatRequestSchema = z.object({
-  messages: z.array(z.object({ role: z.string(), content: z.string() })).default([]),
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() }))
+    .default([]),
   prompt: z.string().optional(),
   sessionId: SessionIdSchema,
 });
@@ -56,29 +58,15 @@ export async function POST(request: Request) {
 
     const result = streamText({
       model: openai("gpt-4o-mini"),
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a professional assistant. Answer the user's question based ONLY on the following context. " +
-            "If the answer isn't there, say you don't know.\n\n" +
-            context,
-        },
-        ...(messages.length > 0
-          ? messages.map((message) => ({
-              role: message.role as "user" | "assistant",
-              content: message.content,
-            }))
-          : [
-              {
-                role: "user" as const,
-                content: query,
-              },
-            ]),
-      ],
+      instructions:
+        "You are a professional assistant. Answer the user's question based ONLY on the following context. " +
+        "If the answer isn't there, say you don't know.\n\n" +
+        context,
+      messages: messages.length > 0 ? messages : [{ role: "user", content: query }],
     });
 
-    return result.toTextStreamResponse({
+    return createTextStreamResponse({
+      stream: toTextStream({ stream: result.stream }),
       headers: {
         "x-vercel-ai-data-stream": "v1",
         "Content-Type": "text/plain; charset=utf-8",
